@@ -1,8 +1,8 @@
 repositories:
   - name: prometheus-community
     url: https://prometheus-community.github.io/helm-charts
-  - name: grafana
-    url: https://grafana.github.io/helm-charts
+  - name: grafana-community
+    url: https://grafana-community.github.io/helm-charts
   - name: open-telemetry
     url: https://open-telemetry.github.io/opentelemetry-helm-charts
 
@@ -11,12 +11,12 @@ releases:
   - name: loki
     namespace: monitoring
     createNamespace: true
-    chart: grafana/loki
+    chart: grafana-community/loki
     values: [values/loki.yaml]
 
   - name: tempo
     namespace: monitoring
-    chart: grafana/tempo
+    chart: grafana-community/tempo
     values: [values/tempo.yaml]
 
   # Prometheus + Grafana (+ Alertmanager, node-exporter, kube-state-metrics)

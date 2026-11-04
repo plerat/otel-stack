@@ -1,7 +1,7 @@
 # OTel Demo + Prometheus / Loki / Tempo / Grafana
 
 Prérequis : kubectl, helm >= 3.12, helmfile (+ plugin helm-diff).
-
+    minikube start --cpus=4 --memory=10240 --disk-size=40g
     helmfile apply
     kubectl -n monitoring port-forward svc/prometheus-stack-grafana 3000:80   # admin / change-me
     kubectl -n otel-demo  port-forward svc/frontend-proxy 8080:8080           # http://localhost:8080
