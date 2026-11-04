@@ -1,0 +1,45 @@
+fullnameOverride: prometheus-stack   # => service prometheus-stack-prometheus
+
+prometheus:
+  prometheusSpec:
+    enableOTLPReceiver: true          # expose /api/v1/otlp/v1/metrics
+    # Si votre version du chart n'a pas ce champ, utilisez à la place :
+    # additionalArgs: [{name: web.enable-otlp-receiver}]
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    retention: 24h
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources: { requests: { storage: 20Gi } }
+
+grafana:
+  adminPassword: change-me
+  persistence: { enabled: true, size: 5Gi }
+  additionalDataSources:
+    - name: Loki
+      uid: loki
+      type: loki
+      access: proxy
+      url: http://loki.monitoring.svc:3100
+      jsonData:
+        derivedFields:
+          - name: TraceID
+            datasourceUid: tempo
+            matcherRegex: '"trace_id":"(\w+)"'
+            url: '$${__value.raw}'
+    - name: Tempo
+      uid: tempo
+      type: tempo
+      access: proxy
+      url: http://tempo.monitoring.svc:3100
+      jsonData:
+        tracesToLogsV2:
+          datasourceUid: loki
+          filterByTraceID: true
+        tracesToMetrics:
+          datasourceUid: prometheus
+        serviceMap:
+          datasourceUid: prometheus
+        nodeGraph: { enabled: true }

@@ -1,0 +1,41 @@
+# On désactive tout le backend embarqué : on garde les microservices + le Collector.
+components:
+  # (laisser les composants applicatifs par défaut)
+  {}
+
+jaeger:          { enabled: false }
+prometheus:      { enabled: false }
+grafana:         { enabled: false }
+opensearch:      { enabled: false }
+
+opentelemetry-collector:
+  config:
+    exporters:
+      # supprime les exporters par défaut (Jaeger / OpenSearch)
+      otlp: null
+      opensearch: null
+      otlp/tempo:
+        endpoint: tempo.monitoring.svc:4317
+        tls: { insecure: true }
+      otlphttp/prometheus:
+        endpoint: http://prometheus-stack-prometheus.monitoring.svc:9090/api/v1/otlp
+        tls: { insecure: true }
+      otlphttp/loki:
+        endpoint: http://loki.monitoring.svc:3100/otlp
+        tls: { insecure: true }
+    # Les listes sont REMPLACÉES par Helm : on redéfinit les pipelines en entier.
+    # Vérifiez avec : helm show values open-telemetry/opentelemetry-demo
+    service:
+      pipelines:
+        traces:
+          receivers: [otlp]
+          processors: [memory_limiter, batch]
+          exporters: [otlp/tempo, spanmetrics]
+        metrics:
+          receivers: [hostmetrics, otlp, spanmetrics]
+          processors: [memory_limiter, batch]
+          exporters: [otlphttp/prometheus]
+        logs:
+          receivers: [otlp]
+          processors: [memory_limiter, batch]
+          exporters: [otlphttp/loki]
