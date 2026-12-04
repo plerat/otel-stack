@@ -27,7 +27,8 @@ grafana:
         derivedFields:
           - name: TraceID
             datasourceUid: tempo
-            matcherRegex: '"trace_id":"(\w+)"'
+            matcherType: label
+            matcherRegex: trace_id
             url: '$${__value.raw}'
     - name: Tempo
       uid: tempo
