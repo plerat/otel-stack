@@ -1,13 +1,17 @@
-# Tempo monolithique (démo). Récepteur OTLP gRPC :4317 / HTTP :4318
 tempo:
   retention: 48h
   receivers:
     otlp:
       protocols:
-        grpc:
-          endpoint: 0.0.0.0:4317
-        http:
-          endpoint: 0.0.0.0:4318
+        grpc: { endpoint: 0.0.0.0:4317 }
+        http: { endpoint: 0.0.0.0:4318 }
+  metricsGenerator:
+    enabled: true
+    remoteWriteUrl: http://prometheus-stack-prometheus.monitoring.svc:9090/api/v1/write
+  overrides:
+    defaults:
+      metrics_generator:
+        processors: [service-graphs]   # span-metrics déjà fait par le Collector
 persistence:
   enabled: true
   size: 10Gi

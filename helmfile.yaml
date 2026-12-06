@@ -6,23 +6,31 @@ repositories:
   - name: open-telemetry
     url: https://open-telemetry.github.io/opentelemetry-helm-charts
 
+helmDefaults:
+  wait: true
+  timeout: 900
+
 # Épinglez les versions après un premier "helm search repo <chart> --versions"
 releases:
   - name: loki
     namespace: monitoring
     createNamespace: true
     chart: grafana-community/loki
+    version: 21.6.6
     values: [values/loki.yaml]
 
   - name: tempo
     namespace: monitoring
     chart: grafana-community/tempo
+    version: 3.2.1
     values: [values/tempo.yaml]
+    needs: [monitoring/loki]
 
   # Prometheus + Grafana (+ Alertmanager, node-exporter, kube-state-metrics)
   - name: prometheus-stack
     namespace: monitoring
     chart: prometheus-community/kube-prometheus-stack
+    version: 94.5.0
     values: [values/kube-prometheus-stack.yaml]
     needs: [monitoring/loki, monitoring/tempo]
 
@@ -30,5 +38,6 @@ releases:
     namespace: otel-demo
     createNamespace: true
     chart: open-telemetry/opentelemetry-demo
+    version: 0.42.8
     values: [values/otel-demo.yaml]
     needs: [monitoring/prometheus-stack]

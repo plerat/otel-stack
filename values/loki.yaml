@@ -1,6 +1,3 @@
-# Loki monolithique (démo). Pour la prod : mode distribué + stockage objet S3/GCS.
-deploymentMode: SingleBinary
-
 loki:
   auth_enabled: false
   commonConfig:
@@ -17,8 +14,12 @@ loki:
   storage:
     type: filesystem
   limits_config:
+    retention_period: 48h
     allow_structured_metadata: true   # requis pour l'endpoint OTLP
     volume_enabled: true
+  compactor:
+    retention_enabled: true
+    delete_request_store: filesystem
 
 singleBinary:
   replicas: 1

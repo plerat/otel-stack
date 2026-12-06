@@ -1,8 +1,3 @@
-# On désactive tout le backend embarqué : on garde les microservices + le Collector.
-components:
-  # (laisser les composants applicatifs par défaut)
-  {}
-
 jaeger:          { enabled: false }
 prometheus:      { enabled: false }
 grafana:         { enabled: false }
@@ -10,31 +5,21 @@ opensearch:      { enabled: false }
 
 opentelemetry-collector:
   config:
-      connectors:
-        spanmetrics: {}
-      exporters:
-        otlp: null
-        opensearch: null
-        otlp/tempo:
-          endpoint: tempo.monitoring.svc:4317
-          tls: { insecure: true }
-        otlphttp/prometheus:
-          endpoint: http://prometheus-stack-prometheus.monitoring.svc:9090/api/v1/otlp
-          tls: { insecure: true }
-        otlphttp/loki:
-          endpoint: http://loki.monitoring.svc:3100/otlp
-          tls: { insecure: true }
-      service:
-        pipelines:
-          traces:
-            receivers: [otlp]
-            processors: [memory_limiter, batch]
-            exporters: [otlp/tempo, spanmetrics]
-          metrics:
-            receivers: [otlp, spanmetrics]
-            processors: [memory_limiter, batch]
-            exporters: [otlphttp/prometheus]
-          logs:
-            receivers: [otlp]
-            processors: [memory_limiter, batch]
-            exporters: [otlphttp/loki]
+    connectors:
+      span_metrics:
+        histogram:
+          unit: ms
+    exporters:
+      otlp_grpc/tempo:
+        endpoint: tempo.monitoring.svc:4317
+        tls: { insecure: true }
+      otlp_http/prometheus:
+        endpoint: http://prometheus-stack-prometheus.monitoring.svc:9090/api/v1/otlp
+      otlp_http/loki:
+        endpoint: http://loki.monitoring.svc:3100/otlp
+        tls: { insecure: true }
+    service:
+      pipelines:
+        traces:  { exporters: [otlp_grpc/tempo, debug, span_metrics] }
+        metrics: { exporters: [otlp_http/prometheus, debug] }
+        logs:    { exporters: [otlp_http/loki, debug] }
